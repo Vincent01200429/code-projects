@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-NetTCPConnection *)",
+      "PowerShell(cd 'D:\\\\Claude Code\\\\New\\\\apple-clock\\\\node_modules\\\\electron'; $env:ELECTRON_MIRROR='https://registry.npmmirror.com/-/binary/electron/'; node install.js 2>&1)",
+      "PowerShell(Test-Path *)",
+      "PowerShell(Rename-Item *)",
+      "PowerShell(Get-Process *)",
+      "WebSearch",
+      "PowerShell($response = Invoke-WebRequest -Uri \"https://www.feishu.cn/api/downloads\" -UseBasicParsing -ErrorAction SilentlyContinue; if \\($response\\) { $response.Content } else { \"API endpoint failed\" })",
+      "PowerShell(winget install *)",
+      "PowerShell(Start-Process powershell -ArgumentList \"-NoExit\", \"-Command\", \"cd 'D:\\\\Claude Code\\\\New\\\\apple-clock'; npm run dev\" -WindowStyle Normal)",
+      "PowerShell(Get-Command *)",
+      "PowerShell(git config *)",
+      "PowerShell(ssh-keygen *)",
+      "PowerShell(New-Item *)",
+      "PowerShell(git init *)"
+    ]
+  }
+}

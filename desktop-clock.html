@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>桌面时钟</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: radial-gradient(ellipse at center, #1a1a2e 0%, #0f0f1a 100%);
+    font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  .clock-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 48px 56px;
+    border-radius: 32px;
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      0 32px 64px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  canvas {
+    display: block;
+  }
+
+  .digital-time {
+    font-size: 52px;
+    font-weight: 300;
+    color: #e0e0e0;
+    letter-spacing: 6px;
+    font-variant-numeric: tabular-nums;
+    font-family: 'Consolas', 'SF Mono', 'Microsoft YaHei', monospace;
+  }
+
+  .digital-time .seconds {
+    font-size: 28px;
+    color: #888;
+    vertical-align: super;
+    letter-spacing: 2px;
+  }
+
+  .date {
+    font-size: 18px;
+    color: #888;
+    letter-spacing: 3px;
+    font-weight: 300;
+  }
+</style>
+</head>
+<body>
+
+<div class="clock-container">
+  <canvas id="clock" width="320" height="320"></canvas>
+  <div class="digital-time">
+    <span id="hours">00</span>:<span id="minutes">00</span><span class="seconds" id="seconds">:00</span>
+  </div>
+  <div class="date" id="date"></div>
+</div>
+
+<script>
+  const canvas = document.getElementById('clock');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const cx = W / 2;
+  const cy = H / 2;
+  const R = Math.min(cx, cy) - 10;
+
+  const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+
+  function drawFace() {
+    // Outer ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Inner ring for minute ticks
+    for (let i = 0; i < 60; i++) {
+      const angle = (i / 60) * Math.PI * 2 - Math.PI / 2;
+      const isHour = i % 5 === 0;
+      const innerR = isHour ? R - 16 : R - 10;
+      const outerR = R - 4;
+
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(angle) * innerR, cy + Math.sin(angle) * innerR);
+      ctx.lineTo(cx + Math.cos(angle) * outerR, cy + Math.sin(angle) * outerR);
+      ctx.strokeStyle = isHour ? 'rgba(255, 255, 255, 0.5)' : 'rgba(255, 255, 255, 0.18)';
+      ctx.lineWidth = isHour ? 2.5 : 1;
+      ctx.stroke();
+    }
+
+    // Hour numbers
+    ctx.fillStyle = '#d0d0d0';
+    ctx.font = '20px "Segoe UI", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let h = 1; h <= 12; h++) {
+      const angle = (h / 12) * Math.PI * 2 - Math.PI / 2;
+      const numR = R - 34;
+      ctx.fillText(h.toString(), cx + Math.cos(angle) * numR, cy + Math.sin(angle) * numR);
+    }
+
+    // Center dot
+    ctx.beginPath();
+    ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#e0e0e0';
+    ctx.fill();
+  }
+
+  function drawHands(h, m, s, ms) {
+    // Hour hand
+    const hAngle = ((h % 12) + m / 60) / 12 * Math.PI * 2 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(hAngle) * (R * 0.48), cy + Math.sin(hAngle) * (R * 0.48));
+    ctx.strokeStyle = '#e0e0e0';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // Minute hand
+    const mAngle = (m + s / 60) / 60 * Math.PI * 2 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(mAngle) * (R * 0.7), cy + Math.sin(mAngle) * (R * 0.7));
+    ctx.strokeStyle = '#d0d0d0';
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // Second hand
+    const sAngle = (s + ms / 1000) / 60 * Math.PI * 2 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - Math.cos(sAngle) * 20, cy - Math.sin(sAngle) * 20);
+    ctx.lineTo(cx + Math.cos(sAngle) * (R * 0.78), cy + Math.sin(sAngle) * (R * 0.78));
+    ctx.strokeStyle = '#ff6b6b';
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // Second hand center dot
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff6b6b';
+    ctx.fill();
+  }
+
+  function pad(n) { return n.toString().padStart(2, '0'); }
+
+  function update() {
+    const now = new Date();
+    const h = now.getHours();
+    const m = now.getMinutes();
+    const s = now.getSeconds();
+    const ms = now.getMilliseconds();
+
+    // Clear and redraw
+    ctx.clearRect(0, 0, W, H);
+    drawFace();
+    drawHands(h, m, s, ms);
+
+    // Digital
+    document.getElementById('hours').textContent = pad(h);
+    document.getElementById('minutes').textContent = pad(m);
+    document.getElementById('seconds').textContent = ':' + pad(s);
+
+    // Date
+    document.getElementById('date').textContent =
+      `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 星期${weekdays[now.getDay()]}`;
+
+    requestAnimationFrame(update);
+  }
+
+  requestAnimationFrame(update);
+</script>
+</body>
+</html>
